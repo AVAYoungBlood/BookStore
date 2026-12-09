@@ -1,4 +1,4 @@
-﻿DROP TABLE IF EXISTS Sales, Customers, Books;
+DROP TABLE IF EXISTS Sales, Customers, Books;
 CREATE DATABASE Bookstore;
 GO
 USE Bookstore;
@@ -48,22 +48,26 @@ INSERT INTO Sales (BookId, CustomerId, SaleDate, Quantity) VALUES
 (3, 2, '2026-12-01', 3),
 (1, 3, '2026-12-03', 1),
 (5, 2, '2026-12-05', 2);
-
+ 
+ -- Сортировка книг по цене --
 SELECT Title, Author, Price FROM Books
 ORDER BY Price DESC;
 
+-- Выввод три лучших книги по продоваемости --
 SELECT TOP 3 Books.Title, SUM(Sales.Quantity) AS SoldTotal
 FROM Sales
 JOIN Books ON Books.BookId = Sales.BookId
 GROUP BY Books.Title
 ORDER BY SoldTotal DESC;
 
+-- Вывод двух лучших покупателей книг в магазине --
 SELECT TOP 2 Customers.Name, COUNT(Sales.SaleId) AS PurchasesCount
 FROM Customers
 JOIN Sales ON Sales.CustomerId = Customers.CustomerId
 GROUP BY Customers.Name
 ORDER BY PurchasesCount DESC;
 
+-- Сумма денег полученных от каждого клиента --
 SELECT Customers.Name, SUM(Sales.Quantity * Books.Price) AS TotalSpent
 FROM Customers 
 JOIN Sales ON Sales.CustomerId = Customers.CustomerId
@@ -71,11 +75,13 @@ JOIN Books ON Books.BookId = Sales.BookId
 GROUP BY Customers.Name
 ORDER BY TotalSpent DESC;
 
+-- Книги которые никто не купил --
 SELECT Books.Title, Books.Author
 FROM Books
 LEFT JOIN Sales  ON Sales.BookId = Books.BookId
 WHERE Sales.SaleId IS NULL;
 
+-- Месяцы с наибольшими продажами --
 SELECT  YEAR(Sales.SaleDate)  AS SaleYear,
     MONTH(Sales.SaleDate) AS SaleMonth,
     SUM(Sales.Quantity) AS SoldTotal
